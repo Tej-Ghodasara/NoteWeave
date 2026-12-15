@@ -166,8 +166,12 @@ button:hover {
   display: none;
 }
 
-#new-topic {
+[data-new-topic] {
   margin-top: 0.5rem;
+}
+
+.workspace-toolbar {
+  margin-bottom: 1rem;
 }
 
 .note {

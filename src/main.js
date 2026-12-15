@@ -1,157 +1,172 @@
 import { enableMoving } from "./move.js";
 
-const note = {
-  title: "",
-  topics: [],
-  content: "",
-  collapsed: false,
-};
+const notesList = document.getElementById("notes");
+const noteTemplate = document.getElementById("note-template");
+const addNoteButton = document.getElementById("add-note");
+let nextNoteNumber = 1;
 
-const card = document.getElementById("note");
-const titleInput = document.getElementById("note-title");
-const topicsSection = document.getElementById("note-topics");
-const topicEditor = document.getElementById("topic-editor");
-const topicFields = document.getElementById("topic-fields");
-const newTopicInput = document.getElementById("new-topic");
-const topicSummary = document.getElementById("topic-summary");
-const contentPanel = document.getElementById("note-content");
-const editor = document.getElementById("note-editor");
-const toggleButton = document.getElementById("note-toggle");
+function addNote(focusTitle = false) {
+  const card = noteTemplate.content.firstElementChild.cloneNode(true);
+  const note = { topics: [], collapsed: false };
+  const noteNumber = nextNoteNumber++;
+  const defaultLabel = `Note ${noteNumber}`;
 
-function renderTopicFields() {
-  const rows = note.topics.map((topic, index) => {
-    const row = document.createElement("li");
-    const input = document.createElement("input");
+  const titleInput = card.querySelector("[data-title]");
+  const topicsSection = card.querySelector("[data-topics]");
+  const topicEditor = card.querySelector("[data-topic-editor]");
+  const topicFields = card.querySelector("[data-topic-fields]");
+  const newTopicInput = card.querySelector("[data-new-topic]");
+  const topicSummary = card.querySelector("[data-topic-summary]");
+  const contentPanel = card.querySelector("[data-content]");
+  const toggleButton = card.querySelector("[data-toggle]");
 
-    input.type = "text";
-    input.value = topic;
-    input.setAttribute("aria-label", `Topic ${index + 1}`);
+  card.setAttribute("aria-label", defaultLabel);
+  contentPanel.id = `note-content-${noteNumber}`;
+  toggleButton.setAttribute("aria-controls", contentPanel.id);
 
-    row.append(input);
-    return row;
-  });
+  function renderTopicFields() {
+    const rows = note.topics.map((topic, index) => {
+      const row = document.createElement("li");
+      const input = document.createElement("input");
 
-  topicFields.replaceChildren(...rows);
-}
+      input.type = "text";
+      input.value = topic;
+      input.setAttribute("aria-label", `Topic ${index + 1}`);
 
-function saveTopics() {
-  const values = Array.from(
-    topicFields.querySelectorAll("input"),
-    input => input.value
-  );
-  values.push(newTopicInput.value);
+      row.append(input);
+      return row;
+    });
 
-  note.topics = values
-    .map(value => value.trim())
-    .filter(value => value !== "")
-    .sort((a, b) => a.localeCompare(b));
-
-  newTopicInput.value = "";
-  renderTopicFields();
-}
-
-function renderCollapsedState() {
-  contentPanel.hidden = note.collapsed;
-  topicEditor.hidden = note.collapsed;
-  topicSummary.hidden = !note.collapsed;
-  topicsSection.hidden = note.collapsed && note.topics.length === 0;
-
-  const rows = note.topics.map(topic => {
-    const row = document.createElement("li");
-    row.textContent = topic;
-    return row;
-  });
-  topicSummary.replaceChildren(...rows);
-
-  card.classList.toggle("is-collapsed", note.collapsed);
-  toggleButton.textContent = note.collapsed ? "Expand" : "Collapse";
-  toggleButton.setAttribute("aria-expanded", String(!note.collapsed));
-}
-
-function toggleNote() {
-  if (!note.collapsed) {
-    saveTopics();
+    topicFields.replaceChildren(...rows);
   }
 
-  note.collapsed = !note.collapsed;
-  renderCollapsedState();
-}
+  function saveTopics() {
+    const values = Array.from(
+      topicFields.querySelectorAll("input"),
+      input => input.value
+    );
+    values.push(newTopicInput.value);
 
-topicEditor.addEventListener("focusout", event => {
-  if (!topicEditor.contains(event.relatedTarget)) {
-    saveTopics();
+    note.topics = values
+      .map(value => value.trim())
+      .filter(value => value !== "")
+      .sort((a, b) => a.localeCompare(b));
+
+    newTopicInput.value = "";
+    renderTopicFields();
   }
-});
 
-topicEditor.addEventListener("keydown", event => {
-  if (event.key === "Enter" && !event.isComposing) {
+  function renderCollapsedState() {
+    const { collapsed, topics } = note;
+
+    contentPanel.hidden = collapsed;
+    topicEditor.hidden = collapsed;
+    topicSummary.hidden = !collapsed;
+    topicsSection.hidden = collapsed && topics.length === 0;
+
+    if (collapsed) {
+      const rows = topics.map(topic => {
+        const row = document.createElement("li");
+        row.textContent = topic;
+        return row;
+      });
+      topicSummary.replaceChildren(...rows);
+    }
+
+    card.classList.toggle("is-collapsed", collapsed);
+    toggleButton.textContent = collapsed ? "Expand" : "Collapse";
+    toggleButton.setAttribute("aria-expanded", String(!collapsed));
+  }
+
+  titleInput.addEventListener("input", () => {
+    card.setAttribute("aria-label", titleInput.value.trim() || defaultLabel);
+  });
+
+  topicEditor.addEventListener("focusout", event => {
+    if (!topicEditor.contains(event.relatedTarget)) {
+      saveTopics();
+    }
+  });
+
+  topicEditor.addEventListener("keydown", event => {
+    if (event.key !== "Enter" || event.isComposing) return;
+
     event.preventDefault();
-    saveTopics();
     newTopicInput.focus();
-  }
-});
+    saveTopics();
+  });
 
-titleInput.addEventListener("input", () => {
-  note.title = titleInput.value;
-});
+  toggleButton.addEventListener("click", () => {
+    if (!note.collapsed) saveTopics();
+    note.collapsed = !note.collapsed;
+    renderCollapsedState();
+  });
 
-editor.addEventListener("input", () => {
-  note.content = editor.value;
-});
+  const startY = Array.from(notesList.children).reduce(
+    (bottom, existingCard) =>
+      Math.max(bottom, existingCard.offsetTop + existingCard.offsetHeight + 16),
+    0
+  );
 
-toggleButton.addEventListener("click", toggleNote);
+  renderCollapsedState();
+  enableResizing(card);
+  enableMoving(card, { y: startY });
+  notesList.append(card);
 
-renderTopicFields();
-renderCollapsedState();
-
-let activeResize = null;
-
-function startResize(event) {
-  if (event.button !== 0 || activeResize) return;
-
-  const handle = event.currentTarget;
-  const { width, height } = card.getBoundingClientRect();
-
-  activeResize = {
-    pointerId: event.pointerId,
-    edge: handle.dataset.resize,
-    mode: note.collapsed ? "collapsed" : "expanded",
-    startX: event.clientX,
-    startY: event.clientY,
-    width,
-    height,
-  };
-
-  event.preventDefault();
-  handle.setPointerCapture(event.pointerId);
+  if (focusTitle) titleInput.focus();
 }
 
-function resizeNote(event) {
-  if (activeResize?.pointerId !== event.pointerId) return;
+function enableResizing(card) {
+  let activeResize = null;
 
-  const { edge, mode, startX, startY, width, height } = activeResize;
+  function startResize(event) {
+    if (event.button !== 0 || activeResize) return;
 
-  if (edge !== "bottom") {
-    const nextWidth = Math.max(0, width + event.clientX - startX);
-    card.style.setProperty(`--note-${mode}-width`, `${nextWidth}px`);
+    const handle = event.currentTarget;
+    const { width, height } = card.getBoundingClientRect();
+
+    activeResize = {
+      pointerId: event.pointerId,
+      edge: handle.dataset.resize,
+      mode: card.classList.contains("is-collapsed") ? "collapsed" : "expanded",
+      startX: event.clientX,
+      startY: event.clientY,
+      width,
+      height,
+    };
+
+    event.preventDefault();
+    handle.setPointerCapture(event.pointerId);
   }
 
-  if (edge !== "right") {
-    const nextHeight = Math.max(0, height + event.clientY - startY);
-    card.style.setProperty(`--note-${mode}-height`, `${nextHeight}px`);
+  function resizeNote(event) {
+    if (activeResize?.pointerId !== event.pointerId) return;
+
+    const { edge, mode, startX, startY, width, height } = activeResize;
+
+    if (edge !== "bottom") {
+      const nextWidth = Math.max(0, width + event.clientX - startX);
+      card.style.setProperty(`--note-${mode}-width`, `${nextWidth}px`);
+    }
+
+    if (edge !== "right") {
+      const nextHeight = Math.max(0, height + event.clientY - startY);
+      card.style.setProperty(`--note-${mode}-height`, `${nextHeight}px`);
+    }
+  }
+
+  function finishResize(event) {
+    if (activeResize?.pointerId === event.pointerId) {
+      activeResize = null;
+    }
+  }
+
+  for (const handle of card.querySelectorAll("[data-resize]")) {
+    handle.addEventListener("pointerdown", startResize);
+    handle.addEventListener("pointermove", resizeNote);
+    handle.addEventListener("lostpointercapture", finishResize);
   }
 }
 
-function finishResize(event) {
-  if (activeResize?.pointerId === event.pointerId) {
-    activeResize = null;
-  }
-}
-
-for (const handle of card.querySelectorAll("[data-resize]")) {
-  handle.addEventListener("pointerdown", startResize);
-  handle.addEventListener("pointermove", resizeNote);
-  handle.addEventListener("lostpointercapture", finishResize);
-}
-
-enableMoving(card);
+addNoteButton.addEventListener("click", () => addNote(true));
+addNote();

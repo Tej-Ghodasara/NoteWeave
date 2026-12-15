@@ -9,56 +9,52 @@
 </head>
 <body>
   <main class="workspace" aria-label="NoteWeave workspace">
-    <div class="note-canvas">
-        <article class="note" id="note" aria-label="Note">
-            <header class="note-header">
-                <span class="note-move" data-move title="Drag to move" aria-hidden="true">⠿</span>
-                <input
-                id="note-title"
-                class="note-title-input"
-                type="text"
-                placeholder="Note title"
-                aria-label="Note title"
-                >
-                <button
-                id="note-toggle"
-                type="button"
-                aria-controls="note-content"
-                aria-expanded="true"
-                >Collapse</button>
-            </header>
-
-            <div class="note-body">
-                <section class="topics" id="note-topics" aria-labelledby="topics-heading">
-                    <h2 id="topics-heading">Topics</h2>
-
-                    <div id="topic-editor">
-                        <ul id="topic-fields"></ul>
-                        <input
-                        id="new-topic"
-                        type="text"
-                        placeholder="New topic"
-                        aria-label="New topic"
-                        >
-                    </div>
-
-                    <ul id="topic-summary" hidden></ul>
-                </section>
-
-                <div class="content" id="note-content">
-                <textarea
-                    id="note-editor"
-                    rows="8"
-                    placeholder="Content"
-                    aria-label="Note content"
-                ></textarea>
-                </div>
-            </div>
-            <div class="note-resize" data-resize="right" aria-hidden="true"></div>
-            <div class="note-resize" data-resize="bottom" aria-hidden="true"></div>
-            <div class="note-resize" data-resize="corner" aria-hidden="true"></div>
-        </article>
+    <div class="workspace-toolbar">
+      <button id="add-note" type="button">+ New note</button>
     </div>
+    <div class="note-canvas" id="notes"></div>
   </main>
+
+  <template id="note-template">
+    <article class="note">
+      <header class="note-header">
+        <span class="note-move" data-move title="Drag to move" aria-hidden="true">⠿</span>
+        <input
+          class="note-title-input"
+          type="text"
+          placeholder="Note title"
+          aria-label="Note title"
+          data-title
+        >
+        <button type="button" aria-expanded="true" data-toggle>Collapse</button>
+      </header>
+
+      <div class="note-body">
+        <section class="topics" aria-label="Topics" data-topics>
+          <h2>Topics</h2>
+
+          <div data-topic-editor>
+            <ul data-topic-fields></ul>
+            <input
+              type="text"
+              placeholder="New topic"
+              aria-label="New topic"
+              data-new-topic
+            >
+          </div>
+
+          <ul data-topic-summary hidden></ul>
+        </section>
+
+        <div class="content" data-content>
+          <textarea rows="8" placeholder="Content" aria-label="Note content"></textarea>
+        </div>
+      </div>
+
+      <div class="note-resize" data-resize="right" aria-hidden="true"></div>
+      <div class="note-resize" data-resize="bottom" aria-hidden="true"></div>
+      <div class="note-resize" data-resize="corner" aria-hidden="true"></div>
+    </article>
+  </template>
 </body>
 </html>
