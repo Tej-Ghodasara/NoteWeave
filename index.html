@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NoteWeave</title>
+  <link rel="stylesheet" href="src/styles.css">
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <main class="workspace" aria-label="NoteWeave workspace">
+    <article class="note" id="note" aria-label="Note">
+        <header class="note-header">
+            <input
+            id="note-title"
+            class="note-title-input"
+            type="text"
+            placeholder="Note title"
+            aria-label="Note title"
+            >
+            <button
+            id="note-toggle"
+            type="button"
+            aria-controls="note-content"
+            aria-expanded="true"
+            >Collapse</button>
+        </header>
+
+        <div class="note-body">
+            <section class="topics" aria-labelledby="topics-heading">
+            <h2 id="topics-heading">Topics</h2>
+            <ul id="note-topics">
+                <li><input type="text" placeholder="Topic 1" aria-label="Topic 1"></li>
+                <li><input type="text" placeholder="Topic 2" aria-label="Topic 2"></li>
+                <li><input type="text" placeholder="Topic 3" aria-label="Topic 3"></li>
+            </ul>
+            </section>
+
+            <div class="content" id="note-content">
+            <textarea
+                id="note-editor"
+                rows="8"
+                placeholder="Content"
+                aria-label="Note content"
+            ></textarea>
+            </div>
+        </div>
+    </article>
+  </main>
+</body>
+</html>

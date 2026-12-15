@@ -1,0 +1,162 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #242138;
+  background: #f5f4f8;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.workspace {
+  min-height: 100vh;
+  padding: clamp(1rem, 5vw, 4rem);
+  background-image: radial-gradient(#d9d5e4 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.note {
+  width: min(100%, 42rem);
+  overflow: hidden;
+  border: 1px solid #d9d5e3;
+  border-radius: 0.9rem;
+  background: white;
+  box-shadow: 0 0.75rem 2rem #29213f12;
+}
+
+.note-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.875rem 1.125rem;
+  border-bottom: 1px solid #e8e4ef;
+  background: #faf9fc;
+}
+
+.note-header h1 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+button {
+  padding: 0.35rem 0.65rem;
+  border: 1px solid #d9cfee;
+  border-radius: 0.4rem;
+  font: inherit;
+  color: #4c367e;
+  background: #f0eafb;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #e8def8;
+}
+
+.note-body {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+}
+
+.topics,
+.content {
+  padding: 1rem 1.125rem;
+}
+
+.topics {
+  border-inline-end: 1px solid #e8e4ef;
+}
+
+.topics h2,
+.content label {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.topics ul {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 1.125rem;
+  margin: 0.75rem 0 0;
+}
+
+.topics li::marker {
+  color: #7652b3;
+}
+
+.content textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid #ded9e8;
+  border-radius: 0.5rem;
+  font: inherit;
+  line-height: 1.5;
+  color: inherit;
+  resize: vertical;
+}
+
+.note.is-collapsed {
+  width: min(100%, 18rem);
+}
+
+.note.is-collapsed .note-body {
+  grid-template-columns: 1fr;
+}
+
+.note.is-collapsed .topics {
+  border-inline-end: 0;
+}
+
+@media (max-width: 32rem) {
+  .note-body {
+    grid-template-columns: 1fr;
+  }
+
+  .topics {
+    border-inline-end: 0;
+  }
+
+  .content {
+    border-top: 1px solid #e8e4ef;
+  }
+}
+
+.note-title-input,
+.topics input {
+  min-width: 0;
+  padding: 0.25rem 0.375rem;
+  border: 1px solid transparent;
+  border-radius: 0.35rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.note-title-input {
+  flex: 1;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.topics input {
+  width: 100%;
+}
+
+.note-title-input::placeholder,
+.topics input::placeholder,
+.content textarea::placeholder {
+  color: #706b7d;
+  opacity: 1;
+}
+
+.content textarea {
+  margin-top: 0;
+}
