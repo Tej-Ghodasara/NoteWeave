@@ -160,3 +160,12 @@ button:hover {
 .content textarea {
   margin-top: 0;
 }
+
+.topics ul[hidden],
+.topics ul:empty {
+  display: none;
+}
+
+#new-topic {
+  margin-top: 0.5rem;
+}

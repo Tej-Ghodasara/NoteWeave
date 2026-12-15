@@ -27,13 +27,20 @@
         </header>
 
         <div class="note-body">
-            <section class="topics" aria-labelledby="topics-heading">
-            <h2 id="topics-heading">Topics</h2>
-            <ul id="note-topics">
-                <li><input type="text" placeholder="Topic 1" aria-label="Topic 1"></li>
-                <li><input type="text" placeholder="Topic 2" aria-label="Topic 2"></li>
-                <li><input type="text" placeholder="Topic 3" aria-label="Topic 3"></li>
-            </ul>
+            <section class="topics" id="note-topics" aria-labelledby="topics-heading">
+                <h2 id="topics-heading">Topics</h2>
+
+                <div id="topic-editor">
+                    <ul id="topic-fields"></ul>
+                    <input
+                    id="new-topic"
+                    type="text"
+                    placeholder="New topic"
+                    aria-label="New topic"
+                    >
+                </div>
+
+                <ul id="topic-summary" hidden></ul>
             </section>
 
             <div class="content" id="note-content">
