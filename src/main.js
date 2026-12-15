@@ -101,3 +101,53 @@ toggleButton.addEventListener("click", toggleNote);
 
 renderTopicFields();
 renderCollapsedState();
+
+let activeResize = null;
+
+function startResize(event) {
+  if (event.button !== 0 || activeResize) return;
+
+  const handle = event.currentTarget;
+  const { width, height } = card.getBoundingClientRect();
+
+  activeResize = {
+    pointerId: event.pointerId,
+    edge: handle.dataset.resize,
+    mode: note.collapsed ? "collapsed" : "expanded",
+    startX: event.clientX,
+    startY: event.clientY,
+    width,
+    height,
+  };
+
+  event.preventDefault();
+  handle.setPointerCapture(event.pointerId);
+}
+
+function resizeNote(event) {
+  if (activeResize?.pointerId !== event.pointerId) return;
+
+  const { edge, mode, startX, startY, width, height } = activeResize;
+
+  if (edge !== "bottom") {
+    const nextWidth = Math.max(0, width + event.clientX - startX);
+    card.style.setProperty(`--note-${mode}-width`, `${nextWidth}px`);
+  }
+
+  if (edge !== "right") {
+    const nextHeight = Math.max(0, height + event.clientY - startY);
+    card.style.setProperty(`--note-${mode}-height`, `${nextHeight}px`);
+  }
+}
+
+function finishResize(event) {
+  if (activeResize?.pointerId === event.pointerId) {
+    activeResize = null;
+  }
+}
+
+for (const handle of card.querySelectorAll("[data-resize]")) {
+  handle.addEventListener("pointerdown", startResize);
+  handle.addEventListener("pointermove", resizeNote);
+  handle.addEventListener("lostpointercapture", finishResize);
+}

@@ -169,3 +169,88 @@ button:hover {
 #new-topic {
   margin-top: 0.5rem;
 }
+
+.note {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: var(--note-expanded-width, 42rem);
+  height: var(--note-expanded-height, auto);
+  max-width: 100%;
+  min-width: min(100%, 15rem);
+  min-height: 14rem;
+}
+
+.note.is-collapsed {
+  width: var(--note-collapsed-width, 18rem);
+  height: var(--note-collapsed-height, auto);
+  min-height: 4rem;
+}
+
+.note-header {
+  flex-shrink: 0;
+}
+
+.note-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin-right: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.content:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+
+.content textarea {
+  flex: 1;
+  min-height: 6rem;
+  resize: none;
+}
+
+.note-resize {
+  position: absolute;
+  z-index: 1;
+  touch-action: none;
+}
+
+.note-resize:hover {
+  background-color: #7652b31a;
+}
+
+.note-resize[data-resize="right"] {
+  top: 0;
+  right: 0;
+  bottom: 1rem;
+  width: 0.5rem;
+  cursor: ew-resize;
+}
+
+.note-resize[data-resize="bottom"] {
+  right: 1rem;
+  bottom: 0;
+  left: 0;
+  height: 0.5rem;
+  cursor: ns-resize;
+}
+
+.note-resize[data-resize="corner"] {
+  right: 0;
+  bottom: 0;
+  width: 1rem;
+  height: 1rem;
+  cursor: nwse-resize;
+}
+
+.note-resize[data-resize="corner"]::after {
+  content: "";
+  position: absolute;
+  right: 0.25rem;
+  bottom: 0.25rem;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid #82758e;
+  border-bottom: 2px solid #82758e;
+}
