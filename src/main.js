@@ -19,6 +19,8 @@ function addNote(focusTitle = false) {
   const topicSummary = card.querySelector("[data-topic-summary]");
   const contentPanel = card.querySelector("[data-content]");
   const toggleButton = card.querySelector("[data-toggle]");
+  const noteFooter = card.querySelector("[data-note-footer]");
+  const deleteNoteButton = card.querySelector("[data-delete]");
 
   card.setAttribute("aria-label", defaultLabel);
   contentPanel.id = `note-content-${noteNumber}`;
@@ -60,6 +62,7 @@ function addNote(focusTitle = false) {
     const { collapsed, topics } = note;
 
     contentPanel.hidden = collapsed;
+    noteFooter.hidden = collapsed;
     topicEditor.hidden = collapsed;
     topicSummary.hidden = !collapsed;
     topicsSection.hidden = collapsed && topics.length === 0;
@@ -101,6 +104,17 @@ function addNote(focusTitle = false) {
     note.collapsed = !note.collapsed;
     renderCollapsedState();
   });
+
+  deleteNoteButton.addEventListener("click", () => {
+    const title = titleInput.value.trim() || "Untitled note";
+    if (!window.confirm(`Delete "${title}"? This cannot be undone.`)) return;
+
+    const neighbor = card.nextElementSibling ?? card.previousElementSibling;
+    card.remove();
+
+    const nextFocus = neighbor?.querySelector("[data-title]") ?? addNoteButton;
+    nextFocus.focus();
+    });
 
   const startY = Array.from(notesList.children).reduce(
     (bottom, existingCard) =>

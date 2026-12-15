@@ -283,3 +283,19 @@ button:hover {
 .note-move:active {
   cursor: grabbing;
 }
+
+.note-footer {
+  flex-shrink: 0;
+  padding: 0 1rem 0.75rem;
+  text-align: right;
+}
+
+.note-delete {
+  color: #963f4e;
+  background: transparent;
+  border-color: transparent;
+}
+
+.note-delete:hover {
+  background: #fff0f1;
+}
