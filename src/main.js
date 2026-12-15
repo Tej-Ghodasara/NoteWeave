@@ -1,3 +1,5 @@
+import { enableMoving } from "./move.js";
+
 const note = {
   title: "",
   topics: [],
@@ -151,3 +153,5 @@ for (const handle of card.querySelectorAll("[data-resize]")) {
   handle.addEventListener("pointermove", resizeNote);
   handle.addEventListener("lostpointercapture", finishResize);
 }
+
+enableMoving(card);

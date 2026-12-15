@@ -254,3 +254,27 @@ button:hover {
   border-right: 2px solid #82758e;
   border-bottom: 2px solid #82758e;
 }
+
+.note-canvas {
+  position: relative;
+  min-height: 70vh;
+}
+
+.note-canvas > .note {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.note-move {
+  flex: 0 0 1.25rem;
+  text-align: center;
+  color: #706b7d;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.note-move:active {
+  cursor: grabbing;
+}
