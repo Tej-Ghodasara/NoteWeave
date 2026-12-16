@@ -1,6 +1,6 @@
 let topLayer = 0;
 
-export function enableMoving(card, { x = 0, y = 0 } = {}) {
+export function enableMoving(card, { x, y }, getCanvasPoint) {
   const handle = card.querySelector("[data-move]");
   let drag = null;
 
@@ -16,21 +16,23 @@ export function enableMoving(card, { x = 0, y = 0 } = {}) {
   }
 
   function startMove(event) {
-    if (event.button !== 0 || drag) return;
+  if (event.button !== 0 || drag) return;
 
-    drag = {
-      pointerId: event.pointerId,
-      offsetX: event.pageX - x,
-      offsetY: event.pageY - y,
-    };
-    handle.setPointerCapture(event.pointerId);
-  }
+  const point = getCanvasPoint(event);
+  drag = {
+    pointerId: event.pointerId,
+    offsetX: point.x - x,
+    offsetY: point.y - y,
+  };
+  handle.setPointerCapture(event.pointerId);
+}
 
-  function moveNote(event) {
-    if (drag?.pointerId !== event.pointerId) return;
+function moveNote(event) {
+  if (drag?.pointerId !== event.pointerId) return;
 
-    moveTo(event.pageX - drag.offsetX, event.pageY - drag.offsetY);
-  }
+  const point = getCanvasPoint(event);
+  moveTo(point.x - drag.offsetX, point.y - drag.offsetY);
+}
 
   function finishMove(event) {
     if (drag?.pointerId === event.pointerId) {
@@ -39,6 +41,7 @@ export function enableMoving(card, { x = 0, y = 0 } = {}) {
   }
 
   card.addEventListener("pointerdown", bringToFront);
+  card.addEventListener("focusin", bringToFront);
   handle.addEventListener("pointerdown", startMove);
   handle.addEventListener("pointermove", moveNote);
   handle.addEventListener("lostpointercapture", finishMove);

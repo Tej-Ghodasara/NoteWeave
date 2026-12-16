@@ -11,6 +11,48 @@ const workspaceToolbar = addNoteButton.closest(".workspace-toolbar");
 let nextNoteNumber = 1;
 let activeNote = null;
 
+const zoomOutButton = document.getElementById("zoom-out");
+const zoomResetButton = document.getElementById("zoom-reset");
+const zoomInButton = document.getElementById("zoom-in");
+const minZoom = 50;
+const maxZoom = 150;
+const zoomStep = 10;
+let zoomPercent = 100;
+
+function getCanvasPoint({ clientX, clientY }) {
+  const { left, top } = notesList.getBoundingClientRect();
+  const scale = zoomPercent / 100;
+  return { x: (clientX - left) / scale, y: (clientY - top) / scale };
+}
+
+function setCanvasZoom(percent) {
+  const nextZoom = Math.max(minZoom, Math.min(maxZoom, percent));
+  if (nextZoom === zoomPercent) return;
+
+  const root = document.documentElement;
+  const viewportCenter = {
+    clientX: root.clientWidth / 2,
+    clientY: (workspaceToolbar.getBoundingClientRect().bottom + root.clientHeight) / 2,
+  };
+  const anchor = getCanvasPoint(viewportCenter);
+
+  zoomPercent = nextZoom;
+  const scale = zoomPercent / 100;
+  root.style.setProperty("--canvas-zoom", scale);
+
+  const canvas = notesList.getBoundingClientRect();
+  window.scrollBy({
+    left: canvas.left + anchor.x * scale - viewportCenter.clientX,
+    top: canvas.top + anchor.y * scale - viewportCenter.clientY,
+    behavior: "instant",
+  });
+
+  zoomResetButton.textContent = `${zoomPercent}%`;
+  zoomResetButton.setAttribute("aria-label", `Reset canvas zoom (${zoomPercent}%)`);
+  zoomOutButton.disabled = zoomPercent === minZoom;
+  zoomInButton.disabled = zoomPercent === maxZoom;
+}
+
 function getNewNotePosition(card) {
   const gap = 16;
   const canvas = notesList.getBoundingClientRect();
@@ -65,7 +107,7 @@ function getNewNotePosition(card) {
     x: Math.max(left, Math.min(maxX, (anchor?.left ?? left) + 24)),
     y: Math.max(top, Math.min(maxY, (anchor?.top ?? top) + 24)),
   };
-  return { x: position.x - canvas.left, y: position.y - canvas.top };
+  return getCanvasPoint({ clientX: position.x, clientY: position.y });
 }
 
 function addNote(focusTitle = false) {
@@ -192,7 +234,7 @@ function addNote(focusTitle = false) {
   enableResizing(card);
   notesList.append(card);
   updateWorkspace();
-  enableMoving(card, getNewNotePosition(card));
+  enableMoving(card, getNewNotePosition(card), getCanvasPoint);
 
   if (focusTitle) titleInput.focus();
 }
@@ -205,15 +247,17 @@ function enableResizing(card) {
 
     const handle = event.currentTarget;
     const { width, height } = card.getBoundingClientRect();
+    const { x, y } = getCanvasPoint(event);
+    const scale = zoomPercent / 100;
 
     activeResize = {
       pointerId: event.pointerId,
       edge: handle.dataset.resize,
       mode: card.classList.contains("is-collapsed") ? "collapsed" : "expanded",
-      startX: event.clientX,
-      startY: event.clientY,
-      width,
-      height,
+      startX: x,
+      startY: y,
+      width: width / scale,
+      height: height / scale,
     };
 
     event.preventDefault();
@@ -224,14 +268,15 @@ function enableResizing(card) {
     if (activeResize?.pointerId !== event.pointerId) return;
 
     const { edge, mode, startX, startY, width, height } = activeResize;
+    const { x, y } = getCanvasPoint(event);
 
     if (edge !== "bottom") {
-      const nextWidth = Math.max(0, width + event.clientX - startX);
+      const nextWidth = Math.max(0, width + x - startX);
       card.style.setProperty(`--note-${mode}-width`, `${nextWidth}px`);
     }
 
     if (edge !== "right") {
-      const nextHeight = Math.max(0, height + event.clientY - startY);
+      const nextHeight = Math.max(0, height + y - startY);
       card.style.setProperty(`--note-${mode}-height`, `${nextHeight}px`);
     }
   }
@@ -277,4 +322,7 @@ clearDialog.addEventListener("close", () => {
 });
 
 addNoteButton.addEventListener("click", () => addNote(true));
+zoomOutButton.addEventListener("click", () => setCanvasZoom(zoomPercent - zoomStep));
+zoomResetButton.addEventListener("click", () => setCanvasZoom(100));
+zoomInButton.addEventListener("click", () => setCanvasZoom(zoomPercent + zoomStep));
 addNote();

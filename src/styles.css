@@ -1,9 +1,11 @@
 :root {
   font-family: system-ui, sans-serif;
   color: #242138;
+  --canvas-zoom: 1;
+  --dot-spacing: calc(20px * var(--canvas-zoom));
+  background-size: var(--dot-spacing) var(--dot-spacing);
   background-color: #f5f4f8;
   background-image: radial-gradient(#d9d5e4 1px, transparent 1px);
-  background-size: 20px 20px;
   background-repeat: repeat;
 }
 
@@ -338,7 +340,8 @@ button:hover {
 
 .note-canvas {
   position: relative;
-  min-height: 70vh;
+  min-height: calc(70vh / var(--canvas-zoom));
+  zoom: var(--canvas-zoom);
 }
 
 .note-canvas > .note {
@@ -374,4 +377,27 @@ button:hover {
 
 .note-delete:hover {
   background: #fff0f1;
+}
+
+.workspace-zoom {
+  position: fixed;
+  inset: auto 1rem 1rem auto;
+  z-index: 1;
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid #d9d5e3;
+  border-radius: 0.65rem;
+  background: #faf9fc;
+}
+
+.workspace-zoom button {
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.workspace-zoom button:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
