@@ -9,11 +9,32 @@
 </head>
 <body>
   <main class="workspace" aria-label="NoteWeave workspace">
-    <div class="workspace-toolbar">
+    <header class="workspace-toolbar">
+      <strong class="workspace-brand">NoteWeave</strong>
       <button id="add-note" type="button">+ New note</button>
-    </div>
+      <button id="clear-all" class="workspace-clear note-delete" type="button" disabled>
+        Clear all…
+      </button>
+    </header>
+
+    <p id="empty-workspace" class="workspace-empty" hidden>
+      No notes yet. Select New note to get started.
+    </p>
+
     <div class="note-canvas" id="notes"></div>
   </main>
+
+  <dialog id="clear-dialog" class="clear-dialog"
+    aria-labelledby="clear-title" aria-describedby="clear-message">
+    <form method="dialog">
+      <h2 id="clear-title">Clear workspace?</h2>
+      <p id="clear-message"></p>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" autofocus>Cancel</button>
+        <button class="note-delete" type="submit" value="clear">Clear all</button>
+      </div>
+    </form>
+  </dialog>
 
   <template id="note-template">
     <article class="note">

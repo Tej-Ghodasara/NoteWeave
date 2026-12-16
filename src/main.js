@@ -3,6 +3,10 @@ import { enableMoving } from "./move.js";
 const notesList = document.getElementById("notes");
 const noteTemplate = document.getElementById("note-template");
 const addNoteButton = document.getElementById("add-note");
+const clearAllButton = document.getElementById("clear-all");
+const emptyWorkspace = document.getElementById("empty-workspace");
+const clearDialog = document.getElementById("clear-dialog");
+const clearMessage = document.getElementById("clear-message");
 let nextNoteNumber = 1;
 
 function addNote(focusTitle = false) {
@@ -111,6 +115,7 @@ function addNote(focusTitle = false) {
 
     const neighbor = card.nextElementSibling ?? card.previousElementSibling;
     card.remove();
+    updateWorkspace();
 
     const nextFocus = neighbor?.querySelector("[data-title]") ?? addNoteButton;
     nextFocus.focus();
@@ -126,6 +131,7 @@ function addNote(focusTitle = false) {
   enableResizing(card);
   enableMoving(card, { y: startY });
   notesList.append(card);
+  updateWorkspace();
 
   if (focusTitle) titleInput.focus();
 }
@@ -181,6 +187,32 @@ function enableResizing(card) {
     handle.addEventListener("lostpointercapture", finishResize);
   }
 }
+
+function updateWorkspace() {
+  const isEmpty = notesList.childElementCount === 0;
+  clearAllButton.disabled = isEmpty;
+  emptyWorkspace.hidden = !isEmpty;
+}
+
+clearAllButton.addEventListener("click", () => {
+  const count = notesList.childElementCount;
+  if (count === 0) return;
+
+  clearMessage.textContent = count === 1
+    ? "This will permanently delete 1 note."
+    : `This will permanently delete all ${count} notes.`;
+
+  clearDialog.returnValue = "";
+  clearDialog.showModal();
+});
+
+clearDialog.addEventListener("close", () => {
+  if (clearDialog.returnValue !== "clear") return;
+
+  notesList.replaceChildren();
+  updateWorkspace();
+  addNoteButton.focus();
+});
 
 addNoteButton.addEventListener("click", () => addNote(true));
 addNote();

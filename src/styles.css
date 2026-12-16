@@ -171,8 +171,70 @@ button:hover {
   margin-top: 0.5rem;
 }
 
+:root {
+  --toolbar-height: 3.75rem;
+}
+
+.workspace {
+  padding-top: calc(var(--toolbar-height) + clamp(1rem, 5vw, 4rem));
+}
+
 .workspace-toolbar {
-  margin-bottom: 1rem;
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: var(--toolbar-height);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 clamp(0.5rem, 3vw, 2rem);
+  border-bottom: 1px solid #e8e4ef;
+  background: #faf9fc;
+}
+
+.note-canvas {
+  isolation: isolate;
+}
+
+.workspace-brand {
+  white-space: nowrap;
+}
+
+.workspace-clear {
+  margin-inline-start: auto;
+}
+
+.workspace-clear:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.workspace-empty {
+  margin: 0;
+  color: #706b7d;
+}
+
+.clear-dialog {
+  width: min(26rem, calc(100% - 2rem));
+  padding: 1.25rem;
+  border: 1px solid #d9d5e3;
+  border-radius: 0.75rem;
+  color: inherit;
+  background: #faf9fc;
+}
+
+.clear-dialog h2 {
+  margin-top: 0;
+}
+
+.clear-dialog::backdrop {
+  background: #24213866;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
 }
 
 .note {
