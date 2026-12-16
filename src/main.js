@@ -7,7 +7,66 @@ const clearAllButton = document.getElementById("clear-all");
 const emptyWorkspace = document.getElementById("empty-workspace");
 const clearDialog = document.getElementById("clear-dialog");
 const clearMessage = document.getElementById("clear-message");
+const workspaceToolbar = addNoteButton.closest(".workspace-toolbar");
 let nextNoteNumber = 1;
+let activeNote = null;
+
+function getNewNotePosition(card) {
+  const gap = 16;
+  const canvas = notesList.getBoundingClientRect();
+  const { width, height } = card.getBoundingClientRect();
+  const { clientWidth, clientHeight } = document.documentElement;
+  const left = Math.max(canvas.left, 0);
+  const top = Math.max(canvas.top, workspaceToolbar.getBoundingClientRect().bottom + gap);
+  const maxX = Math.max(left, clientWidth - width);
+  const maxY = Math.max(top, clientHeight - height);
+  const visibleNotes = Array.from(notesList.children)
+    .filter(note => note !== card)
+    .map(note => ({ note, bounds: note.getBoundingClientRect() }))
+    .filter(({ bounds }) => bounds.right > left && bounds.left < clientWidth
+      && bounds.bottom > top && bounds.top < clientHeight);
+
+  const active = visibleNotes.find(({ note }) => note === activeNote)?.bounds;
+  const preferredX = active ? Math.min(active.right + gap, maxX) : left;
+  const preferredY = active ? Math.max(top, Math.min(active.top, maxY)) : top;
+  const columns = new Set([left, maxX, preferredX]);
+  const rows = new Set([top, maxY, preferredY]);
+
+  for (const { bounds } of visibleNotes) {
+    columns.add(bounds.left - width - gap);
+    columns.add(bounds.right + gap);
+    rows.add(bounds.top - height - gap);
+    rows.add(bounds.bottom + gap);
+  }
+
+  let best = null;
+  let bestDistance = Infinity;
+  for (const y of rows) {
+    if (y < top || y > maxY) continue;
+    for (const x of columns) {
+      if (x < left || x > maxX) continue;
+      const distance = Math.abs(x - preferredX) + Math.abs(y - preferredY);
+      if (distance >= bestDistance) continue;
+
+      const overlaps = visibleNotes.some(({ bounds }) =>
+        x < bounds.right + gap && x + width + gap > bounds.left
+        && y < bounds.bottom + gap && y + height + gap > bounds.top
+      );
+      if (overlaps) continue;
+
+      best = { x, y };
+      bestDistance = distance;
+    }
+  }
+
+  // If the viewport is full, offset the new card so its title stays in view.
+  const anchor = active ?? visibleNotes[0]?.bounds;
+  const position = best ?? {
+    x: Math.max(left, Math.min(maxX, (anchor?.left ?? left) + 24)),
+    y: Math.max(top, Math.min(maxY, (anchor?.top ?? top) + 24)),
+  };
+  return { x: position.x - canvas.left, y: position.y - canvas.top };
+}
 
 function addNote(focusTitle = false) {
   const card = noteTemplate.content.firstElementChild.cloneNode(true);
@@ -114,6 +173,7 @@ function addNote(focusTitle = false) {
     if (!window.confirm(`Delete "${title}"? This cannot be undone.`)) return;
 
     const neighbor = card.nextElementSibling ?? card.previousElementSibling;
+    if (activeNote === card) activeNote = null;
     card.remove();
     updateWorkspace();
 
@@ -121,17 +181,18 @@ function addNote(focusTitle = false) {
     nextFocus.focus();
     });
 
-  const startY = Array.from(notesList.children).reduce(
-    (bottom, existingCard) =>
-      Math.max(bottom, existingCard.offsetTop + existingCard.offsetHeight + 16),
-    0
-  );
+  function selectNote() {
+    activeNote = card;
+  }
+
+  card.addEventListener("focusin", selectNote);
+  card.addEventListener("pointerdown", selectNote);
 
   renderCollapsedState();
   enableResizing(card);
-  enableMoving(card, { y: startY });
   notesList.append(card);
   updateWorkspace();
+  enableMoving(card, getNewNotePosition(card));
 
   if (focusTitle) titleInput.focus();
 }
@@ -209,6 +270,7 @@ clearAllButton.addEventListener("click", () => {
 clearDialog.addEventListener("close", () => {
   if (clearDialog.returnValue !== "clear") return;
 
+  activeNote = null;
   notesList.replaceChildren();
   updateWorkspace();
   addNoteButton.focus();
