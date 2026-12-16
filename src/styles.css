@@ -179,12 +179,18 @@ button:hover {
   padding-top: calc(var(--toolbar-height) + clamp(1rem, 5vw, 4rem));
 }
 
+.note-canvas {
+  isolation: isolate;
+}
+
 .workspace-toolbar {
   position: fixed;
   inset: 0 0 auto;
   z-index: 1;
   height: var(--toolbar-height);
-  display: flex;
+  display: grid;
+  grid-template-areas: "new-note brand clear";
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 0.5rem;
   padding: 0 clamp(0.5rem, 3vw, 2rem);
@@ -192,16 +198,24 @@ button:hover {
   background: #faf9fc;
 }
 
-.note-canvas {
-  isolation: isolate;
-}
-
 .workspace-brand {
+  grid-area: brand;
   white-space: nowrap;
 }
 
+.workspace-toolbar > button {
+  max-width: 100%;
+  padding-inline: clamp(0.35rem, 2vw, 0.65rem);
+}
+
+#add-note {
+  grid-area: new-note;
+  justify-self: start;
+}
+
 .workspace-clear {
-  margin-inline-start: auto;
+  grid-area: clear;
+  justify-self: end;
 }
 
 .workspace-clear:disabled {
