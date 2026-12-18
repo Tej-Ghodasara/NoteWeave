@@ -1,11 +1,11 @@
 :root {
-  font-family: system-ui, sans-serif;
-  color: #242138;
   --canvas-zoom: 1;
   --dot-spacing: calc(20px * var(--canvas-zoom));
-  background-size: var(--dot-spacing) var(--dot-spacing);
+  font-family: system-ui, sans-serif;
+  color: #242138;
   background-color: #f5f4f8;
   background-image: radial-gradient(#d9d5e4 1px, transparent 1px);
+  background-size: var(--dot-spacing) var(--dot-spacing);
   background-repeat: repeat;
 }
 
@@ -181,10 +181,6 @@ button:hover {
   padding-top: calc(var(--toolbar-height) + clamp(1rem, 5vw, 4rem));
 }
 
-.note-canvas {
-  isolation: isolate;
-}
-
 .workspace-toolbar {
   position: fixed;
   inset: 0 0 auto;
@@ -198,6 +194,10 @@ button:hover {
   padding: 0 clamp(0.5rem, 3vw, 2rem);
   border-bottom: 1px solid #e8e4ef;
   background: #faf9fc;
+}
+
+.note-canvas {
+  isolation: isolate;
 }
 
 .workspace-brand {
@@ -228,6 +228,42 @@ button:hover {
 .workspace-empty {
   margin: 0;
   color: #706b7d;
+}
+
+.workspace-save-status {
+  position: fixed;
+  inset: auto 1rem 4.5rem auto;
+  z-index: 1;
+  max-width: min(24rem, calc(100vw - 2rem));
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d9d5e3;
+  border-radius: 0.65rem;
+  background: #faf9fc;
+  color: #963f4e;
+}
+
+.workspace-zoom {
+  position: fixed;
+  inset: auto 1rem 1rem auto;
+  z-index: 1;
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid #d9d5e3;
+  border-radius: 0.65rem;
+  background: #faf9fc;
+}
+
+.workspace-zoom button {
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.workspace-zoom button:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 .clear-dialog {
@@ -377,27 +413,4 @@ button:hover {
 
 .note-delete:hover {
   background: #fff0f1;
-}
-
-.workspace-zoom {
-  position: fixed;
-  inset: auto 1rem 1rem auto;
-  z-index: 1;
-  display: flex;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  border: 1px solid #d9d5e3;
-  border-radius: 0.65rem;
-  background: #faf9fc;
-}
-
-.workspace-zoom button {
-  min-width: 2.25rem;
-  min-height: 2.25rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.workspace-zoom button:disabled {
-  opacity: 0.45;
-  cursor: default;
 }
